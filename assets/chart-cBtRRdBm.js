@@ -1,0 +1,1 @@
+import"./index-D_gAilm8.js";import{E as o}from"./index-FR9IUaKT.js";import{_ as r}from"./_plugin-vue_export-helper-DlAUqK2U.js";import{H as c,C as e}from"./vue-Cq6_oSXl.js";import"./use-id-BDA5CCyX.js";const n={};function a(m,p){const t=o;return e(),c(t,{description:"作者正在努力，点个 Star 为作者加速！"})}const l=r(n,[["render",a]]);export{l as default};
