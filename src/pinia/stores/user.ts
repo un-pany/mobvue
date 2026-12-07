@@ -1,5 +1,6 @@
 import { getCurrentUserApi } from "@@/apis/users"
 import { setToken as _setToken, getToken, removeToken } from "@@/utils/cache/cookies"
+import { singleFlight } from "@@/utils/promise"
 import { pinia } from "@/pinia"
 
 export const useUserStore = defineStore("user", () => {
@@ -15,12 +16,12 @@ export const useUserStore = defineStore("user", () => {
     token.value = value
   }
 
-  // 获取用户详情
-  const getInfo = async () => {
+  // 获取用户详情（并发调用时复用同一个请求）
+  const getInfo = singleFlight(async () => {
     const { data } = await getCurrentUserApi()
     username.value = data.username
     roles.value = data.roles
-  }
+  })
 
   const changeRoles = (role: string) => {
     const newToken = `token-${role}`
@@ -35,6 +36,7 @@ export const useUserStore = defineStore("user", () => {
     removeToken()
     token.value = ""
     roles.value = []
+    username.value = ""
   }
 
   return { token, roles, username, setToken, getInfo, changeRoles, resetToken }

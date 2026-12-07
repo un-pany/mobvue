@@ -12,7 +12,8 @@ const isLoading = computed(() => userStore.token && !userStore.username)
 watch(
   () => userStore.token,
   (newVal) => {
-    newVal && userStore.getInfo()
+    // 用户详情已由路由守卫获取时无需重复请求
+    newVal && !userStore.username && userStore.getInfo()
   },
   {
     immediate: true

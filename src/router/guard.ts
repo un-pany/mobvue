@@ -14,7 +14,7 @@ const LOGIN_PATH = "/login"
 
 export function registerNavigationGuard(router: Router) {
   // 全局前置守卫
-  router.beforeEach((to, _from) => {
+  router.beforeEach(async (to, _from) => {
     NProgress.start()
     const userStore = useUserStore()
     // 如果没有登录
@@ -26,6 +26,14 @@ export function registerNavigationGuard(router: Router) {
     }
     // 如果已经登录，并准备进入 Login 页面，则重定向到主页
     if (to.path === LOGIN_PATH) return "/"
+    // 手动刷新页面时，守卫的执行早于 App.vue 中获取用户详情的请求，此时 roles 为空，需先获取用户详情再校验页面权限
+    if (to.meta.roles && !userStore.username) {
+      try {
+        await userStore.getInfo()
+      } catch {
+        // 获取用户详情失败时不阻塞导航（401 的情况 axios 拦截器已清除 Token 并刷新页面）
+      }
+    }
     // 判断有无该页面权限
     if (to.meta.roles ? userStore.roles.some(role => to.meta.roles!.includes(role)) : true) return true
     // 无权限则进入 403 页面
